@@ -3,7 +3,7 @@
 defmodule PrzmaWeb.ResetPasswordLive do
   use PrzmaWeb, :live_view
   alias Przma.Accounts
-  alias Przma.Accounts.User
+  # alias Przma.Accounts.User
 
   @impl true
   def mount(%{"token" => token}, _session, socket) do

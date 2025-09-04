@@ -36,9 +36,6 @@ defmodule PrzmaWeb.Plugs.AuthPlug do
         |> put_flash(:error, "Access denied. Insufficient privileges.")
         |> redirect(to: "/welcome")
         |> halt()
-
-      _ ->
-        redirect_to_auth(conn, "Authentication failed")
     end
   end
 

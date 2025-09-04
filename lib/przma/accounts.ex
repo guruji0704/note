@@ -476,7 +476,7 @@ defmodule Przma.Accounts do
           |> Ecto.Changeset.change(password_changed_at: now)
           |> Repo.update()
 
-        {:error, changeset} = error ->
+        {:error, _changeset} = error ->
           error
       end
     end

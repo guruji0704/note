@@ -126,13 +126,6 @@ defmodule PrzmaWeb.ForgotPasswordLive do
          |> assign(:message, "Failed to generate reset token. Please try again.")
          |> assign(:is_error, true)
          |> assign(:loading, false)}
-
-      {:error, _} ->
-        {:noreply,
-         socket
-         |> assign(:message, "An unexpected error occurred. Please try again.")
-         |> assign(:is_error, true)
-         |> assign(:loading, false)}
     end
   end
 end

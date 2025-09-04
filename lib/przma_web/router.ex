@@ -20,13 +20,14 @@ defmodule PrzmaWeb.Router do
     pipe_through :browser
 
     # Authentication routes
+    live "/", HomeLive, :index
     live "/auth", AuthLive, :index
     live "/forgot_password", ForgotPasswordLive, :index
     live "/reset_password/:token", ResetPasswordLive, :show
     live "/otp_verify/:user_id", OTPVerifyLive, :show
 
     # Redirect root to auth
-    get "/", PageController, :home
+    # get "/", PageController, :home
     # Or you can redirect directly to auth:
     # live "/", AuthLive, :index
   end
@@ -40,6 +41,8 @@ defmodule PrzmaWeb.Router do
 
     # Admin-only routes
     live "/admin/dashboard", AdminDashboardLive, :index
+    live "/admin/users", AdminUsersLive, :index  # Add this missing route
+    live "/admin/users/:id", AdminUserDetailLive, :show  # Optional: for user details
 
     # You can add more admin routes here like:
     # live "/admin/users", AdminUsersLive, :index
