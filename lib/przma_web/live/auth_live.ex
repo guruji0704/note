@@ -95,17 +95,24 @@ defmodule PrzmaWeb.AuthLive do
               <label for="password" class="block text-sm font-medium text-gray-700">
                 Password
               </label>
-              <div class="mt-1">
+              <div class="mt-1 relative">
                 <.input
                   field={@login_form[:password]}
                   type="password"
+                  id="login-password"
                   required
-                  class="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  class="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm pr-10"
                   placeholder="Password"
                 />
+                <button
+                  type="button"
+                  onclick="togglePassword('login-password', this)"
+                  class="absolute inset-y-0 right-0 flex items-center pr-3 text-sm text-gray-600 hover:text-gray-800 focus:outline-none"
+                >
+                  Show
+                </button>
               </div>
             </div>
-
             <div>
               <button
                 type="submit"
@@ -177,14 +184,22 @@ defmodule PrzmaWeb.AuthLive do
               <label for="password" class="block text-sm font-medium text-gray-700">
                 Password
               </label>
-              <div class="mt-1">
+              <div class="mt-1 relative">
                 <.input
                   field={@register_form[:password]}
                   type="password"
+                  id="register-password"
                   required
-                  class="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  class="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm pr-10"
                   placeholder="Password"
                 />
+                <button
+                  type="button"
+                  onclick="togglePassword('register-password', this)"
+                  class="absolute inset-y-0 right-0 flex items-center pr-3 text-sm text-gray-600 hover:text-gray-800 focus:outline-none"
+                >
+                  Show
+                </button>
               </div>
               <p class="mt-1 text-xs text-gray-500">
                 Must be at least 8 characters with uppercase, lowercase, and number
@@ -195,17 +210,24 @@ defmodule PrzmaWeb.AuthLive do
               <label for="password_confirmation" class="block text-sm font-medium text-gray-700">
                 Confirm Password
               </label>
-              <div class="mt-1">
+              <div class="mt-1 relative">
                 <.input
                   field={@register_form[:password_confirmation]}
                   type="password"
+                  id="register-password-confirm"
                   required
-                  class="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
+                  class="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm pr-10"
                   placeholder="Confirm password"
                 />
+                <button
+                  type="button"
+                  onclick="togglePassword('register-password-confirm', this)"
+                  class="absolute inset-y-0 right-0 flex items-center pr-3 text-sm text-gray-600 hover:text-gray-800 focus:outline-none"
+                >
+                  Show
+                </button>
               </div>
             </div>
-
             <div>
               <button
                 type="submit"
@@ -224,6 +246,18 @@ defmodule PrzmaWeb.AuthLive do
         </div>
       </div>
     </div>
+    <script>
+    function togglePassword(inputId, button) {
+      const input = document.getElementById(inputId);
+      if (input.type === 'password') {
+        input.type = 'text';
+        button.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        button.textContent = 'Show';
+      }
+    }
+    </script>
     """
   end
 
@@ -244,15 +278,11 @@ defmodule PrzmaWeb.AuthLive do
 
     case Accounts.authenticate_user(email, password) do
       {:ok, user} ->
-        # Check if user is verified
         if user.is_verified do
-          # Update last login
           Accounts.update_last_login(user)
 
-          # Create simple session
           case Sessions.create_user_session(user.user_id) do
             {:ok, session} ->
-              # Redirect to welcome with token in URL
               {:noreply,
                socket
                |> put_flash(:info, "Login successful!")
@@ -292,15 +322,12 @@ defmodule PrzmaWeb.AuthLive do
 
     case Accounts.create_user(params) do
       {:ok, user} ->
-        # Generate OTP code and expiry
         code = :rand.uniform(899_999) + 100_000 |> Integer.to_string()
         now = DateTime.truncate(DateTime.utc_now(), :second)
-        expires_at = DateTime.add(now, 30) # 5 minutes
+        expires_at = DateTime.add(now, 30)
 
-        # Update user with OTP
         case Accounts.update_user_otp(user, code, expires_at) do
           {:ok, updated_user} ->
-            # Send OTP email
             Accounts.send_otp_email(updated_user, code)
 
             {:noreply,
@@ -325,17 +352,17 @@ defmodule PrzmaWeb.AuthLive do
     end
   end
 
-  # Private helper functions
-defp extract_changeset_errors(changeset) do
-  Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
-    Enum.reduce(opts, msg, fn {key, value}, acc ->
-      String.replace(acc, "%{#{key}}", to_string(value))
+  # Private helpers
+  defp extract_changeset_errors(changeset) do
+    Ecto.Changeset.traverse_errors(changeset, fn {msg, opts} ->
+      Enum.reduce(opts, msg, fn {key, value}, acc ->
+        String.replace(acc, "%{#{key}}", to_string(value))
+      end)
     end)
-  end)
-  |> Enum.flat_map(fn {field, errors} ->
-    Enum.map(errors, fn error ->
-      "#{Phoenix.Naming.humanize(field)} #{error}"
+    |> Enum.flat_map(fn {field, errors} ->
+      Enum.map(errors, fn error ->
+        "#{Phoenix.Naming.humanize(field)} #{error}"
+      end)
     end)
-  end)
-end
+  end
 end
